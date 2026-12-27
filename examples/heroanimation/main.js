@@ -4,13 +4,13 @@
   const pulseBtn = document.getElementById('pulse-btn');
 
   const BG_COLOR = '#2b2d39';
-  const PALETTE = ['#6366f1', '#22d3ee', '#f472b6'];
-  const PARTICLE_COUNT = 100;
-  const FLOW_SPEED = 2;
-  const LINK_DISTANCE = 130;
+  const PALETTE = ['#914dc7', '#79afc5', '#f472b6'];
+  const PARTICLE_COUNT = 120;
+  const FLOW_SPEED = 3.6;
+  const LINK_DISTANCE = 215;
   const LINK_DISTANCE_SQ = LINK_DISTANCE * LINK_DISTANCE;
-  const TRAIL_FADE = 0.4;
-  const MOUSE_RADIUS = 290;
+  const TRAIL_FADE = 0.6;
+  const MOUSE_RADIUS = 480;
   const MOUSE_RADIUS_SQ = MOUSE_RADIUS * MOUSE_RADIUS;
 
   let width = 0;

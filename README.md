@@ -1,91 +1,57 @@
 # Tweak
 
-Zero-dependency, signal-based live visual controls for calibrating CSS, motion, and JavaScript parameters directly in the browser.
+**Stop describing visual tweaks in text. Dial them in live.**
 
-Tweak renders an isolated floating Shadow DOM panel (`window.Tweak`) alongside a tiny local Node.js bridge (`tweak-bridge.js`) and an agent skill (`SKILL.md`) so you—or your coding agent—can spin up temporary controls, fine-tune values visually, apply the calibrated result, and strip the scaffolding cleanly.
+Tweak is a skill for coding agents. Whenever you're polishing a UI, animation, or color palette and prompting *"a bit faster, slightly warmer, softer curve"* stops working, just tell your agent **"let me tweak it."**
 
-## Features
+Your agent drops a clean, temporary control panel right onto your page—color pickers, sliders, angle knobs, gradient editors, and spring/bezier curves—wired live to your app. You adjust everything by eye until it feels right, click **Apply**, and your agent bakes the exact values straight into your codebase and removes every trace of Tweak.
 
-- **Zero dependencies** — single self-contained `tweak.js` file plus a standalone Node.js bridge (`tweak-bridge.js`) using only built-in modules.
-- **Shadow DOM isolation** — panel styles never leak into or collide with your page.
-- **Reactive signals** — `Tweak.define()` returns a signal you bind to CSS custom properties, DOM attributes, or `requestAnimationFrame` loops via `Tweak.effect()` or `.subscribe()`.
-- **Rich control types** (auto-inferred from initial values when `type` is omitted):
-  - `color` — mode-adaptive HEX / RGB / HSL / OKLCH picker with alpha
-  - `length`, `percentage`, `time` — slider + unit-preserving input (`↑`/`↓`, `Shift` ×10, `Alt` ×0.1)
-  - `angle` / `rotation` — rotary knob (hold `Shift` to snap to 15°) + angle input
-  - `number`, `integer` — slider + numeric input
-  - `boolean` — toggle switch
-  - `enum` — dropdown selector
-  - `easing` — Cubic Bezier, Spring (`linear()`), and Bounce (`linear()`) curve editor
-  - `image` — Linear / Radial / Conic gradient + URL / file upload editor
-  - `text` — plain text input
-- **Agent-friendly workflow** — `tweak-bridge.js` serves `tweak.js` over CORS and exits with the calibrated values on stdout when you click **Apply changes**.
+![Tweak panel with grouped controls live over an interactive canvas hero](assets/CleanShot%202026-12-27%20at%2012.15.48@2x.png)
 
-## Quick Start
+### Why Tweak?
 
-### 1. Standalone in any webpage
+- **Visual taste beats prompt loops.** Some decisions take 3 seconds with a slider and 15 messages in chat.
+- **Zero copy-paste.** When you click **Apply**, your calibrated values go straight back to your agent automatically.
+- **Zero footprint.** Tweak is never a dependency in your project—once you're done, your agent strips it completely and leaves clean CSS and JS behind.
+- **Purpose-built controls.** Color pickers (HEX, RGB, HSL, OKLCH + alpha), Bezier/Spring/Bounce easing editors, gradient builders, rotary angle knobs, sliders, toggles, and collapsible groups.
 
-Include `tweak.js` and define controls with `Tweak.define`:
+### See it in action
 
-```html
-<script src="tweak.js"></script>
-<script>
-  const root = document.documentElement.style;
+<video src="assets/CleanShot%202026-12-27%20at%2012.12.10.mp4" controls muted playsinline width="100%"></video>
 
-  const accent = Tweak.define('accent', {
-    type: 'color',
-    label: 'Accent color',
-    value: 'oklch(58.5% 0.233 277.1)',
-  });
+*[Watch the demo video (`CleanShot 2026-12-27 at 12.12.10.mp4`)](assets/CleanShot%202026-12-27%20at%2012.12.10.mp4)*
 
-  const radius = Tweak.define('radius', {
-    type: 'length',
-    label: 'Card radius',
-    value: '16px',
-    min: 0,
-    max: 40,
-  });
+![Tweak panel showing Changes applied confirmation after sending calibrated values to the agent](assets/CleanShot%202026-12-27%20at%2012.16.03@2x.png)
 
-  const speed = Tweak.define('speed', {
-    type: 'number',
-    label: 'Particle speed',
-    value: 0.6,
-    min: 0,
-    max: 3,
-    step: 0.1,
-  });
+### Giving Tweak to your agent
 
-  Tweak.effect(() => root.setProperty('--accent', accent.value));
-  Tweak.effect(() => root.setProperty('--radius', radius.value));
-  // Read `speed.value` inside requestAnimationFrame or another Tweak.effect()
-</script>
-```
+Copy `SKILL.md`, `tweak.js`, and `tweak-bridge.js` into your agent's skills folder (for example, `~/.agents/skills/tweak/` or `.opencode/skills/tweak/`). Then ask your agent to let you tweak any webpage, component, or animation.
 
-Click the sliders button in the bottom-right corner of the page to open the panel.
+---
 
-### 2. With `tweak-bridge.js`
+## For Agents
 
-Start the local bridge server (requires Node.js):
+Tweak is designed to be operated by coding agents, not installed as a permanent app dependency. See [`SKILL.md`](./SKILL.md) for the full skill instructions.
 
-```sh
-node tweak-bridge.js --port 4321
-```
+### Components
 
-Load `tweak.js` directly from the bridge in your page (no need to copy `tweak.js` into your project):
+- `tweak.js` — zero-dependency, self-contained floating Shadow DOM panel (`window.Tweak`) with reactive signals.
+- `tweak-bridge.js` — standalone Node.js CORS server (built-in modules only) that serves `tweak.js` at `/__tweak/tweak.js` and receives the user's calibrated values at `/__tweak/apply`, prints them to stdout, and exits `0`.
 
-```html
-<script src="http://localhost:4321/__tweak/tweak.js"></script>
-```
+### Workflow
 
-Adjust your controls in the browser and click **Apply changes**. `tweak-bridge.js` prints the calibrated values to stdout and exits `0`.
+1. **Instrument**
+   - Start `node /path/to/tweak-bridge.js --port 4321` as a background command (do not poll it).
+   - Load `<script src="http://localhost:4321/__tweak/tweak.js"></script>` in the target page (do not copy `tweak.js` into the user's project, and do not use `tweak-bridge.js` to serve the site itself).
+   - Expose 5–12 high-impact controls inside a fenced `// --- Tweak (temporary) ---` block using `Tweak.define()` / `Tweak.group()` and bind signals explicitly via `Tweak.effect()` or `.subscribe()`.
+2. **Finalize & Strip**
+   - When `tweak-bridge.js` exits with the calibrated values, inline every final value directly into the real CSS and JS.
+   - Remove the `<script>` tag and all `Tweak.*` calls.
+   - Verify no `Tweak` references remain.
 
-## Using as an Agent Skill
+### API Reference
 
-This repository includes a [`SKILL.md`](./SKILL.md) file for coding agents that support skills. Copy `SKILL.md`, `tweak.js`, and `tweak-bridge.js` into your skills directory (for example, `~/.agents/skills/tweak/` or `.opencode/skills/tweak/`), then ask your agent to let you tweak a page, UI, or animation.
-
-## API Reference
-
-### `Tweak.define(key, config)`
+#### `Tweak.define(key, config)`
 
 Registers a control and returns a reactive signal.
 
@@ -93,14 +59,14 @@ Registers a control and returns a reactive signal.
 | --- | --- | --- |
 | `value` | Yes | Initial value (`string \| number \| boolean`) |
 | `label` | No | Display label in the panel (defaults to `key`) |
-| `type` | No | Control type (`color`, `length`, `percentage`, `time`, `angle`, `rotation`, `number`, `integer`, `boolean`, `enum`, `easing`, `image`, `text`). Auto-inferred when omitted. |
+| `type` | No | `color`, `length`, `percentage`, `time`, `angle`, `rotation`, `number`, `integer`, `boolean`, `enum`, `easing`, `image`, `text`. Auto-inferred when omitted. |
 | `min`, `max`, `step` | No | Numeric bounds and step size |
 | `options` | No | Array of string options for `enum` controls |
 | `group` | No | Group name (or array of nested group names) |
 
-### `Tweak.group(name, options?)`
+#### `Tweak.group(name, options?)`
 
-Creates a collapsible group in registration order and returns a scoped helper:
+Creates a collapsible section in registration order and returns a scoped helper. Properties inside groups are not indented; nested groups render as sub-headers (`sub-header`, `sub-sub-header`, etc.).
 
 ```js
 const hero = Tweak.group('Hero graphics');
@@ -108,33 +74,30 @@ const x = hero.define('heroX', { label: 'X', value: '0px', min: -100, max: 100 }
 const y = hero.define('heroY', { label: 'Y', value: '0px', min: -100, max: 100 });
 const scale = hero.define('heroScale', { label: 'Scale', value: 1, min: 0.5, max: 2, step: 0.05 });
 
-// Nested sub-groups render as sub-headers (and sub-sub-headers, etc.)
 const glow = hero.group('Glow');
 const blur = glow.define('heroGlowBlur', { label: 'Blur', value: '12px', min: 0, max: 40 });
 ```
 
 - `grp.define(key, config)` — registers a control inside the group and returns its signal
-- `grp.group(childName, options?)` — creates a nested sub-group
+- `grp.group(childName, options?)` — registers a nested sub-group
 - `grp.reset()` — resets all controls in the group and its sub-groups
 - `options`: `{ collapsed: true }` to start collapsed (defaults to `false`)
 
-### Signal methods
+#### Signal methods
 
 - `sig.value` — read (tracked inside `Tweak.effect`) or write
 - `sig.peek()` — read without tracking
-- `sig.subscribe(fn)` — calls `fn(next, prev)` on change; returns an `unsubscribe()` function
-- `sig.reset()` — resets the signal to its initial `value`
+- `sig.subscribe(fn)` — calls `fn(next, prev)` on change; returns `unsubscribe()`
+- `sig.reset()` — resets to initial `value`
 
-### `Tweak.effect(fn)`
+#### `Tweak.effect(fn)`
 
 Runs `fn` immediately and re-runs whenever any `sig.value` accessed inside it changes. Returns a `dispose()` function.
 
-## Demos
+### Local Sandboxes
 
-- `index.html` — interactive playground showcasing all control types and a live canvas background.
-- `examples/heroanimation/` — kinetic canvas hero example.
-
-Open `index.html` directly in a browser or serve the folder with any static server to try it out.
+- `index.html` — playground showcasing all control types and nested groups.
+- `examples/heroanimation/` — kinetic canvas hero example used in the demo above.
 
 ## License
 
