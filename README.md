@@ -1,4 +1,4 @@
-# Tweak
+<h1><img src="assets/logo.svg" alt="Tweak logo" width="32" height="32" align="absmiddle" />&nbsp;&nbsp;Tweak</h1>
 
 Tweak is a skill for coding agents that lets you adjust parameters on a webpage live in the browser instead of describing changes in text.
 

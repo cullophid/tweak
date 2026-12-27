@@ -818,8 +818,6 @@
     }
 
     let next = num + delta * baseStep * mult;
-    if (min != null) next = Math.max(min, next);
-    if (max != null) next = Math.min(max, next);
     next = meta.kind === 'integer' ? Math.round(next) : roundPrecision(next);
 
     if (meta.kind === 'number' || meta.kind === 'integer') {
@@ -2414,13 +2412,16 @@
     toggleBtn.setAttribute('aria-label', 'Toggle Tweak Panel');
     toggleBtn.setAttribute('aria-expanded', 'false');
     toggleBtn.innerHTML = `
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="4" y1="6" x2="20" y2="6"></line>
-        <circle cx="9" cy="6" r="2" fill="currentColor"></circle>
-        <line x1="4" y1="12" x2="20" y2="12"></line>
-        <circle cx="16" cy="12" r="2" fill="currentColor"></circle>
-        <line x1="4" y1="18" x2="20" y2="18"></line>
-        <circle cx="11" cy="18" r="2" fill="currentColor"></circle>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-linecap="round">
+        <line x1="3.5" y1="6" x2="20.5" y2="6" stroke="currentColor" stroke-width="2.2" opacity="0.24"></line>
+        <line x1="3.5" y1="6" x2="9.5" y2="6" stroke="#a398ff" stroke-width="2.2"></line>
+        <circle cx="9.5" cy="6" r="2.5" fill="currentColor"></circle>
+        <line x1="3.5" y1="12" x2="20.5" y2="12" stroke="currentColor" stroke-width="2.2" opacity="0.24"></line>
+        <line x1="3.5" y1="12" x2="16" y2="12" stroke="#38bdf8" stroke-width="2.2"></line>
+        <circle cx="16" cy="12" r="2.5" fill="currentColor"></circle>
+        <line x1="3.5" y1="18" x2="20.5" y2="18" stroke="currentColor" stroke-width="2.2" opacity="0.24"></line>
+        <line x1="3.5" y1="18" x2="11.5" y2="18" stroke="#f472b6" stroke-width="2.2"></line>
+        <circle cx="11.5" cy="18" r="2.5" fill="currentColor"></circle>
       </svg>
       <span class="toggle-badge">0</span>
     `;
@@ -4180,11 +4181,10 @@
           if (entry.meta.kind === 'number' || entry.meta.kind === 'integer') {
             const n = Number(raw);
             if (Number.isFinite(n)) {
-              const bounded = clamp(n, entry.min ?? -Infinity, entry.max ?? Infinity);
-              commitEditor(entry, entry.meta.kind === 'integer' ? Math.round(bounded) : bounded);
+              commitEditor(entry, entry.meta.kind === 'integer' ? Math.round(n) : n);
             }
           } else {
-            entry.signal.value = raw;
+            commitEditor(entry, raw);
           }
         });
 
