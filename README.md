@@ -13,11 +13,9 @@ It goes beyond simple visual styling—you can tweak anything. Colors, layout, a
 - **Behavior & logic** — speeds, counts, physics, thresholds, modes, and toggles
 - **Anything else** — numbers, dropdowns, switches, and text values, organized into collapsible groups
 
-### Demo
+### Applying changes
 
-<video src="assets/CleanShot%202026-12-27%20at%2012.12.10.mp4" controls muted playsinline width="100%"></video>
-
-*[Watch the demo video (`CleanShot 2026-12-27 at 12.12.10.mp4`)](assets/CleanShot%202026-12-27%20at%2012.12.10.mp4)*
+Once you finish adjusting values, click **Apply** to send the calibrated result back to your agent:
 
 ![Tweak panel showing Changes applied confirmation after sending calibrated values to the agent](assets/CleanShot%202026-12-27%20at%2012.16.03@2x.png)
 
