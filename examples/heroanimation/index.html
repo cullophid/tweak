@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LUMEN — Interactive Kinetic Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="nav-inner">
+        <a href="#" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>LUMEN</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#work">Capabilities</a>
+          <a href="#work">Craft</a>
+          <a href="#work">Contact</a>
+        </nav>
+        <a href="#work" class="nav-cta">Start a Project</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-label="Hero">
+        <canvas id="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Interactive Canvas · Move &amp; Click to Disturb the Field
+          </div>
+
+          <h1 class="hero-title">
+            Digital craft that
+            <span class="hero-title-accent">responds</span>
+            to every move.
+          </h1>
+
+          <p class="hero-subtitle">
+            We design fluid web experiences powered by real-time graphics,
+            tactile micro-physics, and effortless 60fps performance—no heavy
+            frameworks required.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="pulse-btn">
+              Send Wave Pulse
+            </button>
+            <a href="#work" class="btn btn-secondary">Explore Capabilities</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="work" class="features">
+        <div class="features-grid">
+          <article class="feature-card">
+            <span class="feature-index">01</span>
+            <h2>Real-Time Flow Field</h2>
+            <p>
+              Hundreds of luminous particles glide along continuous vector
+              currents and connect dynamically as they pass through your
+              cursor's magnetic field.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-index">02</span>
+            <h2>Tactile Shockwaves</h2>
+            <p>
+              Click anywhere on the hero—or trigger a pulse—to send a radial
+              ripple that accelerates particles and illuminates nearby links.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-index">03</span>
+            <h2>Zero Dependencies</h2>
+            <p>
+              Built with native HTML5 Canvas, Retina DPI scaling, and clean CSS
+              so the entire page loads instantaneously on every device.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>© 2026 LUMEN Studio</span>
+        <span>Crafted with HTML5 Canvas</span>
+      </div>
+    </footer>
+
+    <script src="main.js"></script>
+  </body>
+</html>
