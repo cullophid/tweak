@@ -1,21 +1,19 @@
 # Tweak
 
-**Stop describing visual tweaks in text. Dial them in live.**
+Tweak is a skill for coding agents that lets you adjust parameters on a webpage live in the browser instead of describing changes in text.
 
-Tweak is a skill for coding agents. Whenever you're polishing a UI, animation, or color palette and prompting *"a bit faster, slightly warmer, softer curve"* stops working, just tell your agent **"let me tweak it."**
-
-Your agent drops a clean, temporary control panel right onto your page—color pickers, sliders, angle knobs, gradient editors, and spring/bezier curves—wired live to your app. You adjust everything by eye until it feels right, click **Apply**, and your agent bakes the exact values straight into your codebase and removes every trace of Tweak.
+It goes beyond simple visual styling—you can tweak anything. Colors, layout, animation curves, particle physics, game feel, interaction behavior, or any other setting in your app. Just tell your agent what you want to tweak. The agent adds a temporary floating control panel to your page wired to those values. You adjust them while watching the page respond in real time, then click **Apply**. Your agent writes the final values into your code and removes the panel.
 
 ![Tweak panel with grouped controls live over an interactive canvas hero](assets/CleanShot%202026-12-27%20at%2012.15.48@2x.png)
 
-### Why Tweak?
+### What you can tweak
 
-- **Visual taste beats prompt loops.** Some decisions take 3 seconds with a slider and 15 messages in chat.
-- **Zero copy-paste.** When you click **Apply**, your calibrated values go straight back to your agent automatically.
-- **Zero footprint.** Tweak is never a dependency in your project—once you're done, your agent strips it completely and leaves clean CSS and JS behind.
-- **Purpose-built controls.** Color pickers (HEX, RGB, HSL, OKLCH + alpha), Bezier/Spring/Bounce easing editors, gradient builders, rotary angle knobs, sliders, toggles, and collapsible groups.
+- **Styling** — colors (HEX, RGB, HSL, OKLCH with opacity), gradients, images, spacing, and sizing
+- **Motion** — durations, angles, and Bezier, Spring, or Bounce easing curves
+- **Behavior & logic** — speeds, counts, physics, thresholds, modes, and toggles
+- **Anything else** — numbers, dropdowns, switches, and text values, organized into collapsible groups
 
-### See it in action
+### Demo
 
 <video src="assets/CleanShot%202026-12-27%20at%2012.12.10.mp4" controls muted playsinline width="100%"></video>
 
@@ -23,9 +21,9 @@ Your agent drops a clean, temporary control panel right onto your page—color p
 
 ![Tweak panel showing Changes applied confirmation after sending calibrated values to the agent](assets/CleanShot%202026-12-27%20at%2012.16.03@2x.png)
 
-### Giving Tweak to your agent
+### Setup
 
-Copy `SKILL.md`, `tweak.js`, and `tweak-bridge.js` into your agent's skills folder (for example, `~/.agents/skills/tweak/` or `.opencode/skills/tweak/`). Then ask your agent to let you tweak any webpage, component, or animation.
+Copy `SKILL.md`, `tweak.js`, and `tweak-bridge.js` into your agent's skills folder (for example, `~/.agents/skills/tweak/` or `.opencode/skills/tweak/`). Then ask your agent to let you tweak a page, component, or animation.
 
 ---
 
