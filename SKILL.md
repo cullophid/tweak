@@ -71,6 +71,14 @@ Config fields:
   - `'text'` — plain text input
 - `min`, `max`, `step` *(optional)* — numeric bounds and step size
 - `options` *(optional)* — string array for `'enum'` controls
+- `group` *(optional)* — group name (or array of nested group names) when defining directly with `Tweak.define()`
+
+### `const grp = Tweak.group(name, options?)`
+Creates a collapsible section in registration order and returns a scoped helper:
+- `grp.define(key, config)` — registers a control inside this group and returns its signal
+- `grp.group(childName, options?)` — registers a nested sub-group (renders as a sub-header, sub-sub-header, etc.)
+- `grp.reset()` — resets all controls inside this group and its sub-groups
+- `options`: `{ collapsed: true }` to start collapsed (defaults to `false`)
 
 ### Signal methods
 - `sig.value` — read (tracks inside `Tweak.effect`) or write

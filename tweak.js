@@ -1111,6 +1111,142 @@
       background: rgba(255, 255, 255, 0.03);
     }
 
+    .group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .group[data-depth="0"] {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .list > .group[data-depth="0"]:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .group[data-depth="1"] {
+      margin-top: 4px;
+    }
+
+    .group:not([data-depth="0"]):not([data-depth="1"]) {
+      margin-top: 2px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .group-toggle {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #f4f4f8;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+      transition: background 100ms ease, color 100ms ease;
+    }
+
+    .group-toggle:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .group[data-depth="1"] > .group-header .group-toggle {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #a1a1aa;
+    }
+
+    .group:not([data-depth="0"]):not([data-depth="1"]) > .group-header .group-toggle {
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #7c7c88;
+    }
+
+    .group-chevron {
+      flex-shrink: 0;
+      color: #71717a;
+      transition: transform 140ms ease;
+    }
+
+    .group.collapsed > .group-header .group-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .group-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .group-mod-dot {
+      display: none;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--ctl-accent);
+      flex-shrink: 0;
+    }
+
+    .group.has-modified > .group-header .group-mod-dot {
+      display: inline-block;
+    }
+
+    .group-reset-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      color: var(--ctl-accent);
+      display: none;
+      place-items: center;
+      background: transparent;
+      flex-shrink: 0;
+      border: none;
+      padding: 0;
+      margin-right: 4px;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+
+    .group.has-modified > .group-header .group-reset-btn {
+      display: grid;
+    }
+
+    .group-reset-btn:hover {
+      background: #a398ff20;
+    }
+
+    .group-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .group.collapsed > .group-body {
+      display: none;
+    }
+
     .label-wrap {
       display: flex;
       align-items: center;
@@ -2009,9 +2145,113 @@
   // ---------------------------------------------------------
   const entriesByKey = new Map();
   const entriesOrder = [];
+  const rootNode = {
+    kind: 'root',
+    name: null,
+    parent: null,
+    depth: -1,
+    children: [],
+    groupsByName: new Map(),
+  };
   let applyHandler = null;
   let bridgeUrl = null;
   let ui = null;
+
+  function getGroupPath(groupNode) {
+    const parts = [];
+    let cur = groupNode;
+    while (cur && cur.kind === 'group') {
+      parts.push(cur.name);
+      cur = cur.parent;
+    }
+    return parts.length ? parts.reverse().join(' / ') : null;
+  }
+
+  function createGroupNode(parentNode, name, options = {}) {
+    if (typeof name !== 'string' || !name.trim()) {
+      throw new Error('Tweak.group(name, options) requires a non-empty string name.');
+    }
+    const trimmed = name.trim();
+    if (parentNode.groupsByName.has(trimmed)) {
+      const existing = parentNode.groupsByName.get(trimmed);
+      if (typeof options.collapsed === 'boolean') {
+        existing.collapsed = options.collapsed;
+        if (ui) ui.scheduleRender();
+      }
+      return existing;
+    }
+
+    const node = {
+      kind: 'group',
+      name: trimmed,
+      parent: parentNode,
+      depth: parentNode.depth + 1,
+      collapsed: Boolean(options.collapsed),
+      children: [],
+      groupsByName: new Map(),
+      el: null,
+    };
+    parentNode.groupsByName.set(trimmed, node);
+    parentNode.children.push(node);
+    if (ui) ui.scheduleRender();
+    return node;
+  }
+
+  function resetGroupNode(node) {
+    for (const child of node.children) {
+      if (child.kind === 'entry') {
+        if (child.modified) child.signal.reset();
+      } else if (child.kind === 'group') {
+        resetGroupNode(child);
+      }
+    }
+  }
+
+  function syncGroupStates(node) {
+    let anyModified = false;
+    for (const child of node.children) {
+      if (child.kind === 'entry') {
+        if (child.modified) anyModified = true;
+      } else if (child.kind === 'group') {
+        if (syncGroupStates(child)) anyModified = true;
+      }
+    }
+    if (node.kind === 'group' && node.el) {
+      node.el.classList.toggle('has-modified', anyModified);
+    }
+    return anyModified;
+  }
+
+  function makeGroupHandle(groupNode) {
+    return {
+      name: groupNode.name,
+      define(key, config = {}) {
+        return defineInScope(groupNode, key, config);
+      },
+      group(childName, childOptions = {}) {
+        return makeGroupHandle(createGroupNode(groupNode, childName, childOptions));
+      },
+      reset() {
+        resetGroupNode(groupNode);
+      },
+    };
+  }
+
+  function resolveGroupOption(baseScope, groupOpt) {
+    if (!groupOpt) return baseScope;
+    const segments = Array.isArray(groupOpt)
+      ? groupOpt
+      : typeof groupOpt === 'string'
+        ? [groupOpt]
+        : [];
+    let scope = baseScope;
+    for (const seg of segments) {
+      if (typeof seg === 'string' && seg.trim()) {
+        scope = createGroupNode(scope, seg);
+      }
+    }
+    return scope;
+  }
 
   async function detectBridge() {
     const candidates = [];
@@ -2047,11 +2287,12 @@
     if (ui) ui.updateSummary();
   }
 
-  function define(key, config = {}) {
+  function defineInScope(baseScope, key, config = {}) {
     if (typeof key !== 'string' || !key.trim()) {
       throw new Error('Tweak.define(key, config) requires a non-empty string key.');
     }
 
+    const scopeNode = config.group ? resolveGroupOption(baseScope, config.group) : baseScope;
     const initialVal = config.value !== undefined ? config.value : '';
     const meta = resolveControlMeta({ ...config, value: initialVal });
 
@@ -2070,7 +2311,10 @@
     }
 
     const entry = {
+      kind: 'entry',
       key,
+      parent: scopeNode,
+      group: getGroupPath(scopeNode),
       meta,
       label: config.label || key.replace(/^--/, ''),
       min: typeof config.min === 'number' ? config.min : null,
@@ -2089,9 +2333,18 @@
 
     entriesByKey.set(key, entry);
     entriesOrder.push(entry);
+    scopeNode.children.push(entry);
 
     if (ui) ui.scheduleRender();
     return entry.signal;
+  }
+
+  function define(key, config = {}) {
+    return defineInScope(rootNode, key, config);
+  }
+
+  function group(name, options = {}) {
+    return makeGroupHandle(createGroupNode(rootNode, name, options));
   }
 
   function getChanges() {
@@ -2099,6 +2352,7 @@
       .filter((e) => e.modified)
       .map((e) => ({
         key: e.key,
+        ...(e.group ? { group: e.group } : {}),
         from: e.originalValue,
         to: e.signal.peek(),
       }));
@@ -3553,6 +3807,7 @@
       footerEl.classList.toggle('visible', connected);
       applyBtn.disabled = !connected;
       applyBtn.textContent = count > 0 ? `Apply changes (${count})` : 'Keep defaults & apply';
+      syncGroupStates(rootNode);
     }
 
     function markApplied() {
@@ -3993,6 +4248,69 @@
       return row;
     }
 
+    function createGroupEl(node) {
+      const groupEl = document.createElement('div');
+      groupEl.className = 'group';
+      groupEl.dataset.depth = String(node.depth);
+      if (node.collapsed) groupEl.classList.add('collapsed');
+      node.el = groupEl;
+
+      const headerEl = document.createElement('div');
+      headerEl.className = 'group-header';
+
+      const toggleEl = document.createElement('button');
+      toggleEl.className = 'group-toggle';
+      toggleEl.type = 'button';
+      toggleEl.setAttribute('aria-expanded', String(!node.collapsed));
+      toggleEl.innerHTML = `
+        <svg class="group-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+        <span class="group-title"></span>
+        <span class="group-mod-dot" aria-hidden="true"></span>
+      `;
+      toggleEl.querySelector('.group-title').textContent = node.name;
+      toggleEl.addEventListener('click', () => {
+        node.collapsed = !node.collapsed;
+        groupEl.classList.toggle('collapsed', node.collapsed);
+        toggleEl.setAttribute('aria-expanded', String(!node.collapsed));
+        if (node.collapsed) closeAllPopovers();
+      });
+
+      const resetBtn = document.createElement('button');
+      resetBtn.className = 'group-reset-btn';
+      resetBtn.type = 'button';
+      resetBtn.title = `Reset ${node.name}`;
+      resetBtn.setAttribute('aria-label', `Reset ${node.name}`);
+      resetBtn.innerHTML = `
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+      `;
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetGroupNode(node);
+      });
+
+      headerEl.appendChild(toggleEl);
+      headerEl.appendChild(resetBtn);
+      groupEl.appendChild(headerEl);
+
+      const bodyEl = document.createElement('div');
+      bodyEl.className = 'group-body';
+      for (const child of node.children) {
+        bodyEl.appendChild(renderNode(child));
+      }
+      groupEl.appendChild(bodyEl);
+      return groupEl;
+    }
+
+    function renderNode(node) {
+      if (node.kind === 'group') return createGroupEl(node);
+      return createRow(node);
+    }
+
     function renderList() {
       renderScheduled = false;
       listEl.innerHTML = '';
@@ -4005,8 +4323,8 @@
         listEl.appendChild(empty);
       } else {
         const frag = document.createDocumentFragment();
-        for (const entry of entriesOrder) {
-          frag.appendChild(createRow(entry));
+        for (const child of rootNode.children) {
+          frag.appendChild(renderNode(child));
         }
         listEl.appendChild(frag);
       }
@@ -4139,6 +4457,7 @@
 
   window.Tweak = {
     define,
+    group,
     effect,
     onApply,
     open: () => ui && ui.setOpen(true),

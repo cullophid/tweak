@@ -96,6 +96,27 @@ Registers a control and returns a reactive signal.
 | `type` | No | Control type (`color`, `length`, `percentage`, `time`, `angle`, `rotation`, `number`, `integer`, `boolean`, `enum`, `easing`, `image`, `text`). Auto-inferred when omitted. |
 | `min`, `max`, `step` | No | Numeric bounds and step size |
 | `options` | No | Array of string options for `enum` controls |
+| `group` | No | Group name (or array of nested group names) |
+
+### `Tweak.group(name, options?)`
+
+Creates a collapsible group in registration order and returns a scoped helper:
+
+```js
+const hero = Tweak.group('Hero graphics');
+const x = hero.define('heroX', { label: 'X', value: '0px', min: -100, max: 100 });
+const y = hero.define('heroY', { label: 'Y', value: '0px', min: -100, max: 100 });
+const scale = hero.define('heroScale', { label: 'Scale', value: 1, min: 0.5, max: 2, step: 0.05 });
+
+// Nested sub-groups render as sub-headers (and sub-sub-headers, etc.)
+const glow = hero.group('Glow');
+const blur = glow.define('heroGlowBlur', { label: 'Blur', value: '12px', min: 0, max: 40 });
+```
+
+- `grp.define(key, config)` — registers a control inside the group and returns its signal
+- `grp.group(childName, options?)` — creates a nested sub-group
+- `grp.reset()` — resets all controls in the group and its sub-groups
+- `options`: `{ collapsed: true }` to start collapsed (defaults to `false`)
 
 ### Signal methods
 
